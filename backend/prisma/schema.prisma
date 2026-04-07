@@ -1,0 +1,144 @@
+// This Prisma schema file is for the Argelato MenuBoard project.
+
+// Define the datasource for PostgreSQL
+ datasource db {
+   provider = "postgresql"
+   url      = env("DATABASE_URL")
+ }
+
+// Specify the generator for the Prisma Client
+ generator client {
+   provider = "prisma-client-js"
+ }
+
+// Define the User model
+ model User {
+   id          Int       @id @default(autoincrement())
+   email       String    @unique
+   password    String
+   roleId      Int
+   Role        Role      @relation(fields: [roleId], references: [id])
+   Branches    Branch[]  @relation("UserBranches")
+   createdAt   DateTime  @default(now())
+   updatedAt   DateTime  @updatedAt
+ }
+
+// Define the Role model
+ model Role {
+   id          Int       @id @default(autoincrement())
+   name        String    @unique
+   permissions Permission[] @relation("RolePermissions")
+   createdAt   DateTime  @default(now())
+   updatedAt   DateTime  @updatedAt
+ }
+
+// Define the Permission model
+ model Permission {
+   id          Int       @id @default(autoincrement())
+   name        String    @unique
+   roles       Role[]    @relation("RolePermissions")
+   createdAt   DateTime  @default(now())
+   updatedAt   DateTime  @updatedAt
+ }
+
+// Define the Country model
+ model Country {
+   id          Int       @id @default(autoincrement())
+   name        String    @unique
+   states      StateCity[]
+   createdAt   DateTime  @default(now())
+   updatedAt   DateTime  @updatedAt
+ }
+
+// Define the StateCity model
+ model StateCity {
+   id          Int       @id @default(autoincrement())
+   name        String    @unique
+   countryId   Int
+   Country     Country    @relation(fields: [countryId], references: [id])
+   branches     Branch[]  @relation("StateCityBranches")
+   createdAt   DateTime  @default(now())
+   updatedAt   DateTime  @updatedAt
+ }
+
+// Define the Branch model
+ model Branch {
+   id          Int       @id @default(autoincrement())
+   name        String
+   stateCityId Int
+   StateCity   StateCity  @relation(fields: [stateCityId], references: [id])
+   mediaFiles  MediaFile[]
+   createdAt   DateTime  @default(now())
+   updatedAt   DateTime  @updatedAt
+ }
+
+// Define the Screen model
+ model Screen {
+   id          Int       @id @default(autoincrement())
+   name        String
+   branchId    Int
+   Branch      Branch     @relation(fields: [branchId], references: [id])
+   createdAt   DateTime  @default(now())
+   updatedAt   DateTime  @updatedAt
+ }
+
+// Define the MediaFolder model
+ model MediaFolder {
+   id          Int       @id @default(autoincrement())
+   name        String
+   branchId    Int
+   Branch      Branch     @relation(fields: [branchId], references: [id])
+   mediaFiles  MediaFile[]
+   createdAt   DateTime  @default(now())
+   updatedAt   DateTime  @updatedAt
+ }
+
+// Define the MediaFile model
+ model MediaFile {
+   id          Int       @id @default(autoincrement())
+   name        String
+   path        String
+   mediaFolderId Int?
+   MediaFolder  MediaFolder?  @relation(fields: [mediaFolderId], references: [id])
+   createdAt   DateTime  @default(now())
+   updatedAt   DateTime  @updatedAt
+ }
+
+// Define the Channel model
+ model Channel {
+   id          Int       @id @default(autoincrement())
+   name        String
+   items       ChannelItem[]
+   createdAt   DateTime  @default(now())
+   updatedAt   DateTime  @updatedAt
+ }
+
+// Define the ChannelItem model
+ model ChannelItem {
+   id          Int       @id @default(autoincrement())
+   name        String
+   channelId   Int
+   Channel     Channel     @relation(fields: [channelId], references: [id])
+   createdAt   DateTime  @default(now())
+   updatedAt   DateTime  @updatedAt
+ }
+
+// Define the Schedule model
+ model Schedule {
+   id          Int       @id @default(autoincrement())
+   channelItemId Int
+   ChannelItem  ChannelItem @relation(fields: [channelItemId], references: [id])
+   startTime   DateTime
+   endTime     DateTime
+   createdAt    DateTime  @default(now())
+   updatedAt    DateTime  @updatedAt
+ }
+
+// Define the AuditLog model
+ model AuditLog {
+   id          Int       @id @default(autoincrement())
+   action      String
+   userId      Int
+   User        User       @relation(fields: [userId], references: [id])
+   timestamp   DateTime   @default(now())
+ }
