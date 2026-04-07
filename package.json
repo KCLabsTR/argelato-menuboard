@@ -1,0 +1,1 @@
+{\n  "name": "argelato-menuboard",\n  "private": true,\n  "workspaces": [\n    "frontend/*",\n    "backend/*",\n    "player/*"\n  ]\n}
